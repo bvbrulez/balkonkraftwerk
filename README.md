@@ -41,6 +41,15 @@ Statische GitHub-Pages-Seite zur Erfassung monatlicher Energieerträge. Die Wert
 
 Der `anon`-Key darf in einer statischen Website veröffentlicht werden. Der `service_role`-Key darf niemals in diese Datei oder in den Browser gelangen.
 
+## Als App auf dem Handy einrichten
+
+Die Seite ist als Web-App installierbar und startet dann ohne Browserleiste:
+
+- **iPhone/iPad:** Seite in Safari öffnen → Teilen → „Zum Home-Bildschirm“.
+- **Android:** Seite in Chrome öffnen → Menü (⋮) → „App installieren“.
+
+Der Service Worker (`src/sw.js`) speichert die Seite zwischen, damit sie schnell startet. Die Ertragsdaten kommen immer live aus Supabase. Wird eine Datei in der Liste `APP_SHELL` umbenannt oder neu ergänzt, die Liste anpassen und `CACHE` hochzählen.
+
 ## Commit-Messages
 
 Das Repository verwendet Conventional Commits. Den Hook einmalig für dieses Repository aktivieren:
