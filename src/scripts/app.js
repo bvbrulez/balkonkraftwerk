@@ -13,11 +13,12 @@ const monthNames = [
   "Dezember",
 ];
 const now = new Date();
+const accountButton = document.querySelector("#account-button");
 const authSection = document.querySelector("#auth-section");
 const authForm = document.querySelector("#auth-form");
 const authStatus = document.querySelector("#auth-status");
-const logoutButton = document.querySelector("#logout-button");
 const entrySection = document.querySelector("#entry-section");
+const userInfo = document.querySelector("#user-info");
 const form = document.querySelector("#energy-form");
 const yearInput = document.querySelector("#year");
 const monthInput = document.querySelector("#month");
@@ -30,25 +31,40 @@ const allTimeTotal = document.querySelector("#all-time-total");
 const summaryYear = document.querySelector("#summary-year");
 const summaryYearTotal = document.querySelector("#summary-year-total");
 const bestMonth = document.querySelector("#best-month");
+const bestMonthValue = document.querySelector("#best-month-value");
 const worstMonth = document.querySelector("#worst-month");
+const worstMonthValue = document.querySelector("#worst-month-value");
 const annualOverview = document.querySelector("#annual-overview");
 const status = document.querySelector("#status");
-const supabaseClient = window.SUPABASE_CONFIG?.url && window.SUPABASE_CONFIG?.anonKey
+const loadStatus = document.querySelector("#load-status");
+const supabaseClient = window.supabase && window.SUPABASE_CONFIG?.url && window.SUPABASE_CONFIG?.anonKey
   ? supabase.createClient(window.SUPABASE_CONFIG.url, window.SUPABASE_CONFIG.anonKey)
   : null;
+let session = null;
 
 if (window.location.search) {
   window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
 }
 
-function updateAuthorization(session) {
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+
+function updateAuthorization(newSession) {
+  session = newSession;
   const isAuthorized = Boolean(session);
-  authSection.hidden = isAuthorized;
   entrySection.hidden = !isAuthorized;
-  logoutButton.hidden = !isAuthorized;
-  authStatus.textContent = isAuthorized
-    ? `Angemeldet als ${session.user.email}`
-    : "Bitte anmelden, um Werte einzutragen.";
+  if (isAuthorized) setAuthFormOpen(false);
+  accountButton.textContent = isAuthorized ? "Abmelden" : "Anmelden";
+  userInfo.textContent = isAuthorized ? `Angemeldet als ${session.user.email}` : "";
+}
+
+function setAuthFormOpen(open) {
+  authSection.hidden = !open;
+  accountButton.setAttribute("aria-expanded", String(open));
+  if (open) document.querySelector("#email").focus();
 }
 
 async function loadEntries() {
@@ -67,19 +83,57 @@ async function loadEntries() {
   );
 }
 
-function formatEnergy(value) {
-  return `${value.toLocaleString("de-DE", {
+function formatNumber(value) {
+  return value.toLocaleString("de-DE", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  })} kWh`;
+  });
 }
 
-function renderYears(entries) {
+function formatEnergy(value) {
+  return `${formatNumber(value)} kWh`;
+}
+
+function setEnergy(element, value) {
+  const unit = document.createElement("small");
+  unit.textContent = "kWh";
+  element.replaceChildren(formatNumber(value), unit);
+}
+
+function cell(content, className) {
+  const td = document.createElement("td");
+  if (className) td.className = className;
+  td.append(content);
+  return td;
+}
+
+function bar(value, max) {
+  const track = document.createElement("span");
+  track.className = "bar";
+  const fill = document.createElement("span");
+  fill.style.setProperty("--value", `${max > 0 ? (value / max) * 100 : 0}%`);
+  track.append(fill);
+  return track;
+}
+
+function row(label, value, max) {
+  const tr = document.createElement("tr");
+  const hasValue = typeof value === "number";
+  tr.append(
+    cell(label),
+    cell(bar(hasValue ? value : 0, max)),
+    cell(hasValue ? formatEnergy(value) : "–", hasValue ? "" : "empty"),
+  );
+  return tr;
+}
+
+function renderYears(entries, preferredYear) {
   const years = new Set([
     String(now.getFullYear()),
     ...Object.keys(entries).map((key) => key.slice(0, 4)),
   ]);
-  const selectedYear = displayYear.value || String(now.getFullYear());
+  if (preferredYear) years.add(preferredYear);
+  const selectedYear = preferredYear || displayYear.value || String(now.getFullYear());
   displayYear.replaceChildren(
     ...[...years]
       .sort()
@@ -88,56 +142,58 @@ function renderYears(entries) {
   );
 }
 
-async function render() {
+async function render(preferredYear) {
   const entries = await loadEntries();
-  renderYears(entries);
+  loadStatus.hidden = true;
+  renderYears(entries, preferredYear);
   const selectedYear = displayYear.value;
   const annualTotals = {};
   const enteredMonths = [];
   Object.entries(entries).forEach(([key, value]) => {
     const year = key.slice(0, 4);
-    if (typeof value === "number" && Number.isFinite(value)) {
+    if (Number.isFinite(value)) {
       annualTotals[year] = (annualTotals[year] || 0) + value;
       enteredMonths.push({ key, value });
     }
   });
+  const monthMax = Math.max(0, ...enteredMonths.map((entry) => entry.value));
+
   let total = 0;
   overview.replaceChildren(
     ...monthNames.map((name, index) => {
       const value = entries[`${selectedYear}-${String(index + 1).padStart(2, "0")}`];
-      const numericValue = typeof value === "number" ? value : 0;
-      total += numericValue;
-      const row = document.createElement("tr");
-      row.innerHTML = `<td>${name}</td><td class="${numericValue === 0 ? "empty" : ""}">${numericValue === 0 ? "Noch nicht eingetragen" : formatEnergy(numericValue)}</td>`;
-      return row;
+      if (typeof value === "number") total += value;
+      return row(name, value, monthMax);
     }),
   );
   tableCaption.textContent = `Ertrag im Jahr ${selectedYear}`;
   yearTotal.textContent = formatEnergy(total);
-  allTimeTotal.textContent = formatEnergy(
-    Object.values(annualTotals).reduce((sum, value) => sum + value, 0),
-  );
+
+  setEnergy(allTimeTotal, Object.values(annualTotals).reduce((sum, value) => sum + value, 0));
   summaryYear.textContent = selectedYear;
-  summaryYearTotal.textContent = formatEnergy(annualTotals[selectedYear] || 0);
-  annualTotals[selectedYear] = annualTotals[selectedYear] || 0;
+  setEnergy(summaryYearTotal, annualTotals[selectedYear] || 0);
+
   if (enteredMonths.length > 0) {
     const best = enteredMonths.reduce((result, entry) => (entry.value > result.value ? entry : result));
     const worst = enteredMonths.reduce((result, entry) => (entry.value < result.value ? entry : result));
-    bestMonth.textContent = `${formatMonthKey(best.key)}: ${formatEnergy(best.value)}`;
-    worstMonth.textContent = `${formatMonthKey(worst.key)}: ${formatEnergy(worst.value)}`;
+    setEnergy(bestMonthValue, best.value);
+    bestMonth.textContent = formatMonthKey(best.key);
+    setEnergy(worstMonthValue, worst.value);
+    worstMonth.textContent = formatMonthKey(worst.key);
   } else {
+    bestMonthValue.textContent = "–";
     bestMonth.textContent = "Noch keine Daten";
+    worstMonthValue.textContent = "–";
     worstMonth.textContent = "Noch keine Daten";
   }
+
+  annualTotals[selectedYear] = annualTotals[selectedYear] || 0;
+  const annualMax = Math.max(0, ...Object.values(annualTotals));
   annualOverview.replaceChildren(
     ...Object.keys(annualTotals)
       .sort()
       .reverse()
-      .map((year) => {
-        const row = document.createElement("tr");
-        row.innerHTML = `<td>${year}</td><td>${formatEnergy(annualTotals[year])}</td>`;
-        return row;
-      }),
+      .map((year) => row(year, annualTotals[year], annualMax)),
   );
 }
 
@@ -147,8 +203,18 @@ function formatMonthKey(key) {
 }
 
 function showError(error) {
-  status.textContent = `Die Daten konnten nicht geladen werden: ${error.message}`;
+  loadStatus.textContent = `Die Daten konnten nicht geladen werden: ${error.message}`;
+  loadStatus.hidden = false;
 }
+
+accountButton.addEventListener("click", async () => {
+  if (!session) {
+    setAuthFormOpen(authSection.hidden);
+    return;
+  }
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) showError(new Error(`Abmeldung fehlgeschlagen: ${error.message}`));
+});
 
 authForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -158,20 +224,18 @@ authForm.addEventListener("submit", async (event) => {
   }
   const email = document.querySelector("#email").value;
   const password = document.querySelector("#password").value;
+  authStatus.textContent = "Anmeldung läuft …";
   const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
   if (error) {
     authStatus.textContent = `Anmeldung fehlgeschlagen: ${error.message}`;
     return;
   }
+  authStatus.textContent = "";
   authForm.reset();
 });
 
-logoutButton.addEventListener("click", async () => {
-  const { error } = await supabaseClient.auth.signOut();
-  if (error) authStatus.textContent = `Abmeldung fehlgeschlagen: ${error.message}`;
-});
-
 yearInput.value = now.getFullYear();
+monthInput.value = String(now.getMonth() + 1);
 displayYear.addEventListener("change", () => render().catch(showError));
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -193,7 +257,7 @@ form.addEventListener("submit", async (event) => {
     return;
   }
   if (!supabaseClient) {
-    showError(new Error("Supabase ist noch nicht konfiguriert."));
+    status.textContent = "Supabase ist noch nicht konfiguriert.";
     return;
   }
   const { error } = await supabaseClient.from("monthly_energy").upsert(
@@ -205,20 +269,19 @@ form.addEventListener("submit", async (event) => {
     { onConflict: "year,month" },
   );
   if (error) {
-    showError(error);
+    status.textContent = `Speichern fehlgeschlagen: ${error.message}`;
     return;
   }
-  displayYear.value = String(year);
-  await render();
   status.textContent = `${monthNames[month - 1]} ${year} wurde gespeichert.`;
   hoursInput.value = "";
+  render(String(year)).catch(showError);
 });
 
 if (supabaseClient) {
-  supabaseClient.auth.onAuthStateChange((_event, session) => updateAuthorization(session));
+  supabaseClient.auth.onAuthStateChange((_event, newSession) => updateAuthorization(newSession));
   supabaseClient.auth.getSession().then(({ data, error }) => {
     if (error) {
-      authStatus.textContent = `Authentifizierung fehlgeschlagen: ${error.message}`;
+      showError(new Error(`Authentifizierung fehlgeschlagen: ${error.message}`));
       return;
     }
     updateAuthorization(data.session);

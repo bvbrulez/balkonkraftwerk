@@ -1,9 +1,61 @@
 :root {
-  color-scheme: light;
-  font-family: system-ui, sans-serif;
+  color-scheme: light dark;
+  --bg: #eef6fb;
+  --surface: #ffffff;
+  --text: #17324d;
+  --muted: #5a7183;
+  --border: #d2e2eb;
+  --input-border: #9bb8c7;
+  --primary: #176b87;
+  --primary-strong: #0f4e64;
+  --on-primary: #ffffff;
+  --header-bg: #176b87;
+  --shadow: 0 0.25rem 1rem rgb(23 50 77 / 8%);
+  --bar: #3a9bb8;
+  --bar-track: #e3eef4;
+  --total-bg: #e5f5f8;
+  --total-border: #a7dce4;
+  --year-bg: #eaf0fb;
+  --year-border: #b6c7e8;
+  --best-bg: #fff6db;
+  --best-border: #f0d47a;
+  --worst-bg: #fcebea;
+  --worst-border: #e7b4b0;
+  --error-bg: #fcebea;
+  --error-text: #8a2a22;
+
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   line-height: 1.5;
-  color: #17324d;
-  background: #eef6fb;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1b26;
+    --surface: #142634;
+    --text: #e3eef5;
+    --muted: #93aabb;
+    --border: #24394a;
+    --input-border: #3d5a6e;
+    --primary: #2b8fb0;
+    --primary-strong: #3aa6c9;
+    --header-bg: #0f3f52;
+    --shadow: 0 0.25rem 1rem rgb(0 0 0 / 30%);
+    --bar: #3aa6c9;
+    --bar-track: #1d3242;
+    --total-bg: #12343d;
+    --total-border: #23606c;
+    --year-bg: #1a2a45;
+    --year-border: #324b78;
+    --best-bg: #3a3015;
+    --best-border: #7a6420;
+    --worst-bg: #3d1f1f;
+    --worst-border: #7a3a35;
+    --error-bg: #3d1f1f;
+    --error-text: #f3b8b2;
+  }
 }
 
 * {
@@ -12,40 +64,87 @@
 
 body {
   margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
 }
 
 h1,
-h2 {
+h2,
+p {
   margin-top: 0;
 }
 
-h1 {
-  font-size: clamp(1.75rem, 5vw, 2.5rem);
+h2 {
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
 }
 
-header {
-  background: #176b87;
-  color: white;
-  padding: clamp(2rem, 8vw, 3rem) 1rem;
-  text-align: center;
+.app-header {
+  background: var(--header-bg);
+  color: #ffffff;
+  padding: calc(env(safe-area-inset-top) + 1rem) calc(env(safe-area-inset-right) + 1rem) 1rem
+    calc(env(safe-area-inset-left) + 1rem);
 }
 
-header h1 {
-  margin-bottom: 0.5rem;
+.app-header-inner {
+  align-items: center;
+  display: flex;
+  gap: 0.85rem;
+  margin: 0 auto;
+  max-width: 46rem;
+}
+
+.app-logo {
+  border-radius: 0.6rem;
+  flex: none;
+}
+
+.app-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-title h1 {
+  font-size: clamp(1.25rem, 4.5vw, 1.75rem);
+  line-height: 1.2;
+  margin: 0;
+}
+
+.app-title p {
+  font-size: 0.9rem;
+  margin: 0.15rem 0 0;
+  opacity: 0.85;
 }
 
 main {
   display: grid;
-  gap: 1.5rem;
+  gap: 1.25rem;
   margin: 0 auto;
   max-width: 48rem;
-  padding: clamp(1rem, 5vw, 2rem) 1rem;
+  padding: 1.25rem calc(env(safe-area-inset-right) + 1rem) calc(env(safe-area-inset-bottom) + 2rem)
+    calc(env(safe-area-inset-left) + 1rem);
 }
 
 section {
-  background: white;
-  border: 1px solid #d2e2eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
-  box-shadow: 0 0.25rem 1rem rgb(23 50 77 / 8%);
+  box-shadow: var(--shadow);
   padding: clamp(1rem, 4vw, 1.5rem);
+}
+
+section[hidden] {
+  display: none;
+}
+
+.visually-hidden {
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
 }

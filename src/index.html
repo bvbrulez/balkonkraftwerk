@@ -2,25 +2,43 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       name="description"
       content="Monatliche Übersicht der erzeugten Energie des Balkonkraftwerks."
     />
+    <meta name="theme-color" content="#176b87" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Balkonkraftwerk" />
     <title>Balkonkraftwerk – Ertrag</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="styles/base.css" />
     <link rel="stylesheet" href="styles/components.css" />
   </head>
   <body>
-    <header>
-      <h1>Balkonkraftwerk</h1>
-      <p>Monatliche Übersicht der erzeugten Energie</p>
+    <header class="app-header">
+      <div class="app-header-inner">
+        <img class="app-logo" src="favicon.svg" alt="" width="44" height="44" />
+        <div class="app-title">
+          <h1>Balkonkraftwerk</h1>
+          <p>Monatliche Übersicht der erzeugten Energie</p>
+        </div>
+        <button class="header-button" id="account-button" type="button" aria-controls="auth-section" aria-expanded="false">
+          Anmelden
+        </button>
+      </div>
     </header>
 
     <main>
-      <section id="auth-section" aria-labelledby="auth-heading">
-        <h2 id="auth-heading">Zugang</h2>
+      <p class="load-status" id="load-status" role="alert" hidden></p>
+
+      <section id="auth-section" aria-labelledby="auth-heading" hidden>
+        <h2 id="auth-heading">Anmelden</h2>
         <form class="auth-form" id="auth-form" action="" method="post">
           <label for="email">
             E-Mail
@@ -32,12 +50,36 @@
           </label>
           <button type="submit">Anmelden</button>
         </form>
-        <p id="auth-status" role="status" aria-live="polite"></p>
+        <p class="status" id="auth-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section aria-labelledby="summary-heading">
+        <h2 id="summary-heading">Überblick</h2>
+        <div class="summary-grid">
+          <div class="summary-card summary-card-total">
+            <span class="summary-label">Gesamt aller Jahre</span>
+            <strong class="summary-value" id="all-time-total">–</strong>
+          </div>
+          <div class="summary-card summary-card-year">
+            <span class="summary-label">Jahr <span id="summary-year"></span></span>
+            <strong class="summary-value" id="summary-year-total">–</strong>
+          </div>
+          <div class="summary-card summary-card-best">
+            <span class="summary-label">Bester Monat</span>
+            <strong class="summary-value" id="best-month-value">–</strong>
+            <span class="summary-detail" id="best-month">Noch keine Daten</span>
+          </div>
+          <div class="summary-card summary-card-worst">
+            <span class="summary-label">Schwächster Monat</span>
+            <strong class="summary-value" id="worst-month-value">–</strong>
+            <span class="summary-detail" id="worst-month">Noch keine Daten</span>
+          </div>
+        </div>
       </section>
 
       <section id="entry-section" aria-labelledby="entry-heading" hidden>
-        <h2 id="entry-heading">Kilowattstunden eintragen</h2>
-        <form id="energy-form">
+        <h2 id="entry-heading">Ertrag eintragen</h2>
+        <form class="entry-form" id="energy-form">
           <label for="month">
             Monat
             <select id="month" name="month" required>
@@ -57,7 +99,7 @@
           </label>
           <label for="year">
             Jahr
-            <input id="year" name="year" type="number" min="2000" max="2100" required />
+            <input id="year" name="year" type="number" min="2000" max="2100" inputmode="numeric" required />
           </label>
           <label for="kilowatt-hours">
             Ertrag (kWh)
@@ -75,71 +117,57 @@
           <button type="submit">Speichern</button>
         </form>
         <p class="status" id="status" role="status" aria-live="polite"></p>
-        <button id="logout-button" type="button" hidden>Abmelden</button>
+        <p class="user-info" id="user-info"></p>
       </section>
 
       <section aria-labelledby="overview-heading">
-        <h2 id="overview-heading">Monatsübersicht</h2>
-        <label for="display-year">
-          Angezeigtes Jahr
-          <select id="display-year"></select>
-        </label>
-        <div class="table-scroll">
-          <table>
-            <caption id="table-caption">Ertrag im Jahr</caption>
-            <thead>
-              <tr>
-                <th scope="col">Monat</th>
-                <th scope="col">Erreicht</th>
-              </tr>
-            </thead>
-            <tbody id="overview"></tbody>
-            <tfoot>
-              <tr>
-                <td>Jahressumme</td>
-                <td id="year-total">0,00 kWh</td>
-              </tr>
-            </tfoot>
-          </table>
+        <div class="section-head">
+          <h2 id="overview-heading">Monatsübersicht</h2>
+          <label class="inline-label" for="display-year">
+            <span class="visually-hidden">Angezeigtes Jahr</span>
+            <select id="display-year"></select>
+          </label>
         </div>
+        <table class="data-table">
+          <caption class="visually-hidden" id="table-caption">Ertrag im Jahr</caption>
+          <thead>
+            <tr>
+              <th scope="col">Monat</th>
+              <th scope="col" class="bar-col"><span class="visually-hidden">Verlauf</span></th>
+              <th scope="col">Ertrag</th>
+            </tr>
+          </thead>
+          <tbody id="overview"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2">Jahressumme</td>
+              <td id="year-total">0,00 kWh</td>
+            </tr>
+          </tfoot>
+        </table>
       </section>
 
-      <section aria-labelledby="summary-heading">
-        <h2 id="summary-heading">Gesamtertrag</h2>
-        <div class="summary-grid">
-          <div class="summary-card summary-card-total">
-            <span class="summary-label">Gesamtwert aller Jahre</span>
-            <strong id="all-time-total">0,00 kWh</strong>
-          </div>
-          <div class="summary-card summary-card-year">
-            <span class="summary-label">Aktuelles Jahr <span id="summary-year"></span></span>
-            <strong id="summary-year-total">0,00 kWh</strong>
-          </div>
-          <div class="summary-card summary-card-best">
-            <span class="summary-label">Bester Monat</span>
-            <strong id="best-month">Noch keine Daten</strong>
-          </div>
-          <div class="summary-card summary-card-worst">
-            <span class="summary-label">Schlechtester Monat</span>
-            <strong id="worst-month">Noch keine Daten</strong>
-          </div>
-        </div>
-        <div class="table-scroll">
-          <table>
-            <caption>Ertrag je Jahr</caption>
-            <thead>
-              <tr>
-                <th scope="col">Jahr</th>
-                <th scope="col">Jahreswert</th>
-              </tr>
-            </thead>
-            <tbody id="annual-overview"></tbody>
-          </table>
-        </div>
+      <section aria-labelledby="annual-heading">
+        <h2 id="annual-heading">Ertrag je Jahr</h2>
+        <table class="data-table">
+          <caption class="visually-hidden">Ertrag je Jahr</caption>
+          <thead>
+            <tr>
+              <th scope="col">Jahr</th>
+              <th scope="col" class="bar-col"><span class="visually-hidden">Vergleich</span></th>
+              <th scope="col">Ertrag</th>
+            </tr>
+          </thead>
+          <tbody id="annual-overview"></tbody>
+        </table>
       </section>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"
+      integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7"
+      crossorigin="anonymous"
+    ></script>
     <script src="supabase-config.js"></script>
     <script type="module" src="scripts/app.js"></script>
   </body>
