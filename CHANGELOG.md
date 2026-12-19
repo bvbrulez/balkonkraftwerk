@@ -1,6 +1,11 @@
 
 # Änderungsprotokoll
 
+## 2026-12-19
+
+- feat(pwa): add manifest, service worker and app icons
+- feat(ui): redesign layout with charts, dark mode and install support
+
 ## 2026-09-02
 
 - style: improve mobile responsive layout
