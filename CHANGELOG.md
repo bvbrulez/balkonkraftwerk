@@ -1,6 +1,12 @@
 
 # Änderungsprotokoll
 
+## 2026-12-20
+
+- feat(pwa): add iOS splash screens and cache app config
+- feat: add editing, meter readings, comparisons and savings
+- docs: document new columns, config and sign-up setting
+
 ## 2026-12-19
 
 - feat(pwa): add manifest, service worker and app icons
