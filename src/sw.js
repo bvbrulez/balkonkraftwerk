@@ -1,9 +1,10 @@
-const CACHE = "balkonkraftwerk-v1";
+const CACHE = "balkonkraftwerk-v2";
 const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js";
 const APP_SHELL = [
   "./",
   "index.html",
   "supabase-config.js",
+  "app-config.js",
   "scripts/app.js",
   "styles/base.css",
   "styles/components.css",
