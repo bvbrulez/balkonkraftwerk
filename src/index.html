@@ -17,10 +17,19 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1320x2868.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1290x2796.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1284x2778.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1206x2622.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1179x2556.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1170x2532.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1125x2436.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/splash-828x1792.png" />
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/splash-750x1334.png" />
     <link rel="stylesheet" href="styles/base.css" />
     <link rel="stylesheet" href="styles/components.css" />
   </head>
-  <body>
+  <body class="is-loading">
     <header class="app-header">
       <div class="app-header-inner">
         <img class="app-logo" src="favicon.svg" alt="" width="44" height="44" />
@@ -37,7 +46,7 @@
     <main>
       <p class="load-status" id="load-status" role="alert" hidden></p>
 
-      <section id="auth-section" aria-labelledby="auth-heading" hidden>
+      <section class="auth-section" id="auth-section" aria-labelledby="auth-heading" hidden>
         <h2 id="auth-heading">Anmelden</h2>
         <form class="auth-form" id="auth-form" action="" method="post">
           <label for="email">
@@ -53,115 +62,174 @@
         <p class="status" id="auth-status" role="status" aria-live="polite"></p>
       </section>
 
-      <section aria-labelledby="summary-heading">
-        <h2 id="summary-heading">Überblick</h2>
-        <div class="summary-grid">
-          <div class="summary-card summary-card-total">
-            <span class="summary-label">Gesamt aller Jahre</span>
-            <strong class="summary-value" id="all-time-total">–</strong>
-          </div>
-          <div class="summary-card summary-card-year">
-            <span class="summary-label">Jahr <span id="summary-year"></span></span>
-            <strong class="summary-value" id="summary-year-total">–</strong>
-          </div>
-          <div class="summary-card summary-card-best">
-            <span class="summary-label">Bester Monat</span>
-            <strong class="summary-value" id="best-month-value">–</strong>
-            <span class="summary-detail" id="best-month">Noch keine Daten</span>
-          </div>
-          <div class="summary-card summary-card-worst">
-            <span class="summary-label">Schwächster Monat</span>
-            <strong class="summary-value" id="worst-month-value">–</strong>
-            <span class="summary-detail" id="worst-month">Noch keine Daten</span>
-          </div>
-        </div>
-      </section>
+      <div class="col-main">
+        <section class="entry-section" id="entry-section" aria-labelledby="entry-heading" hidden>
+          <h2 id="entry-heading">Ertrag eintragen</h2>
+          <form class="entry-form" id="energy-form" novalidate>
+            <fieldset class="mode-switch">
+              <legend class="visually-hidden">Eingabeart</legend>
+              <label><input type="radio" name="entry-mode" value="kwh" checked /> Monatsertrag</label>
+              <label><input type="radio" name="entry-mode" value="meter" /> Zählerstand</label>
+            </fieldset>
+            <label for="month">
+              Monat
+              <select id="month" name="month" required>
+                <option value="1">Januar</option>
+                <option value="2">Februar</option>
+                <option value="3">März</option>
+                <option value="4">April</option>
+                <option value="5">Mai</option>
+                <option value="6">Juni</option>
+                <option value="7">Juli</option>
+                <option value="8">August</option>
+                <option value="9">September</option>
+                <option value="10">Oktober</option>
+                <option value="11">November</option>
+                <option value="12">Dezember</option>
+              </select>
+            </label>
+            <label for="year">
+              Jahr
+              <input id="year" name="year" type="number" min="2000" max="2100" inputmode="numeric" required />
+            </label>
+            <label class="mode-kwh" for="kilowatt-hours">
+              Ertrag (kWh)
+              <input
+                id="kilowatt-hours"
+                name="kilowatt-hours"
+                type="number"
+                min="0"
+                max="999.999"
+                step="0.001"
+                inputmode="decimal"
+                required
+              />
+            </label>
+            <label class="mode-meter" for="meter-reading" hidden>
+              Zählerstand Monatsende (kWh)
+              <input id="meter-reading" name="meter-reading" type="number" min="0" step="0.001" inputmode="decimal" />
+            </label>
+            <label class="mode-meter" for="meter-previous" hidden>
+              Zählerstand Vormonat (kWh)
+              <input id="meter-previous" name="meter-previous" type="number" min="0" step="0.001" inputmode="decimal" />
+            </label>
+            <p class="form-hint mode-meter" id="meter-result" aria-live="polite" hidden></p>
+            <p class="form-hint form-hint-warning" id="overwrite-hint" aria-live="polite" hidden></p>
+            <div class="form-actions">
+              <button type="submit">Speichern</button>
+              <button class="button-secondary button-danger" id="delete-button" type="button" hidden>Löschen</button>
+            </div>
+          </form>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+          <p class="user-info" id="user-info"></p>
+        </section>
 
-      <section id="entry-section" aria-labelledby="entry-heading" hidden>
-        <h2 id="entry-heading">Ertrag eintragen</h2>
-        <form class="entry-form" id="energy-form">
-          <label for="month">
-            Monat
-            <select id="month" name="month" required>
-              <option value="1">Januar</option>
-              <option value="2">Februar</option>
-              <option value="3">März</option>
-              <option value="4">April</option>
-              <option value="5">Mai</option>
-              <option value="6">Juni</option>
-              <option value="7">Juli</option>
-              <option value="8">August</option>
-              <option value="9">September</option>
-              <option value="10">Oktober</option>
-              <option value="11">November</option>
-              <option value="12">Dezember</option>
-            </select>
-          </label>
-          <label for="year">
-            Jahr
-            <input id="year" name="year" type="number" min="2000" max="2100" inputmode="numeric" required />
-          </label>
-          <label for="kilowatt-hours">
-            Ertrag (kWh)
-            <input
-              id="kilowatt-hours"
-              name="kilowatt-hours"
-              type="number"
-              min="0"
-              max="999.999"
-              step="0.001"
-              inputmode="decimal"
-              required
-            />
-          </label>
-          <button type="submit">Speichern</button>
-        </form>
-        <p class="status" id="status" role="status" aria-live="polite"></p>
-        <p class="user-info" id="user-info"></p>
-      </section>
+        <section class="overview-section" id="overview-section" aria-labelledby="overview-heading">
+          <div class="section-head">
+            <h2 id="overview-heading">Monatsübersicht</h2>
+            <div class="year-nav">
+              <button class="icon-button" id="year-prev" type="button" aria-label="Vorheriges Jahr">‹</button>
+              <label for="display-year">
+                <span class="visually-hidden">Angezeigtes Jahr</span>
+                <select id="display-year"></select>
+              </label>
+              <button class="icon-button" id="year-next" type="button" aria-label="Nächstes Jahr">›</button>
+            </div>
+          </div>
+          <p class="legend" id="legend" hidden>
+            <span class="legend-item"><span class="legend-swatch"></span><span id="legend-current"></span></span>
+            <span class="legend-item" id="legend-prev-item"><span class="legend-swatch legend-swatch-prev"></span><span id="legend-prev"></span></span>
+          </p>
+          <div class="column-chart" id="column-chart" aria-hidden="true"></div>
+          <table class="data-table month-table">
+            <caption class="visually-hidden" id="table-caption">Ertrag im Jahr</caption>
+            <thead>
+              <tr>
+                <th scope="col">Monat</th>
+                <th scope="col" class="bar-col"><span class="visually-hidden">Verlauf</span></th>
+                <th scope="col">Ertrag</th>
+              </tr>
+            </thead>
+            <tbody id="overview"></tbody>
+            <tfoot id="overview-foot">
+              <tr>
+                <td colspan="2">Jahressumme</td>
+                <td id="year-total">–</td>
+              </tr>
+            </tfoot>
+          </table>
+          <p class="edit-tip" id="edit-tip" hidden>Tipp: Einen Monat antippen, um ihn zu bearbeiten.</p>
+        </section>
+      </div>
 
-      <section aria-labelledby="overview-heading">
-        <div class="section-head">
-          <h2 id="overview-heading">Monatsübersicht</h2>
-          <label class="inline-label" for="display-year">
-            <span class="visually-hidden">Angezeigtes Jahr</span>
-            <select id="display-year"></select>
-          </label>
-        </div>
-        <table class="data-table">
-          <caption class="visually-hidden" id="table-caption">Ertrag im Jahr</caption>
-          <thead>
-            <tr>
-              <th scope="col">Monat</th>
-              <th scope="col" class="bar-col"><span class="visually-hidden">Verlauf</span></th>
-              <th scope="col">Ertrag</th>
-            </tr>
-          </thead>
-          <tbody id="overview"></tbody>
-          <tfoot>
-            <tr>
-              <td colspan="2">Jahressumme</td>
-              <td id="year-total">0,00 kWh</td>
-            </tr>
-          </tfoot>
-        </table>
-      </section>
+      <div class="col-side">
+        <section class="summary-section" aria-labelledby="summary-heading">
+          <div class="section-head">
+            <h2 id="summary-heading">Überblick</h2>
+            <p class="updated" id="updated"></p>
+          </div>
+          <div class="summary-grid">
+            <div class="summary-card summary-card-total">
+              <span class="summary-label">Gesamt aller Jahre</span>
+              <strong class="summary-value" id="all-time-total">–</strong>
+              <span class="summary-detail" id="co2-detail"></span>
+            </div>
+            <div class="summary-card summary-card-year">
+              <span class="summary-label">Jahr <span id="summary-year"></span></span>
+              <strong class="summary-value" id="summary-year-total">–</strong>
+              <span class="summary-detail" id="year-compare"></span>
+              <span class="summary-detail" id="year-forecast"></span>
+            </div>
+            <div class="summary-card summary-card-savings">
+              <span class="summary-label">Ersparnis gesamt</span>
+              <strong class="summary-value" id="savings-total">–</strong>
+              <span class="summary-detail" id="savings-detail"></span>
+            </div>
+            <div class="summary-card summary-card-average">
+              <span class="summary-label">Ø pro Monat</span>
+              <strong class="summary-value" id="average-month">–</strong>
+              <span class="summary-detail" id="average-detail"></span>
+            </div>
+            <div class="summary-card summary-card-best">
+              <span class="summary-label">Bester Monat</span>
+              <strong class="summary-value" id="best-month-value">–</strong>
+              <span class="summary-detail" id="best-month"></span>
+            </div>
+            <div class="summary-card summary-card-worst">
+              <span class="summary-label">Schwächster Monat</span>
+              <strong class="summary-value" id="worst-month-value">–</strong>
+              <span class="summary-detail" id="worst-month"></span>
+            </div>
+            <div class="summary-card summary-card-payback" id="payback-card" hidden>
+              <span class="summary-label">Amortisation</span>
+              <strong class="summary-value" id="payback-value">–</strong>
+              <span class="progress" role="progressbar" id="payback-progress" aria-label="Amortisation" aria-valuemin="0" aria-valuemax="100"><span id="payback-fill"></span></span>
+              <span class="summary-detail" id="payback-detail"></span>
+            </div>
+          </div>
+        </section>
 
-      <section aria-labelledby="annual-heading">
-        <h2 id="annual-heading">Ertrag je Jahr</h2>
-        <table class="data-table">
-          <caption class="visually-hidden">Ertrag je Jahr</caption>
-          <thead>
-            <tr>
-              <th scope="col">Jahr</th>
-              <th scope="col" class="bar-col"><span class="visually-hidden">Vergleich</span></th>
-              <th scope="col">Ertrag</th>
-            </tr>
-          </thead>
-          <tbody id="annual-overview"></tbody>
-        </table>
-      </section>
+        <section class="annual-section" aria-labelledby="annual-heading">
+          <h2 id="annual-heading">Ertrag je Jahr</h2>
+          <table class="data-table">
+            <caption class="visually-hidden">Ertrag je Jahr</caption>
+            <thead>
+              <tr>
+                <th scope="col">Jahr</th>
+                <th scope="col" class="bar-col"><span class="visually-hidden">Vergleich</span></th>
+                <th scope="col">Ertrag</th>
+              </tr>
+            </thead>
+            <tbody id="annual-overview"></tbody>
+          </table>
+        </section>
+      </div>
     </main>
+
+    <div class="update-banner" id="update-banner" role="status" hidden>
+      <span>Eine neue Version ist verfügbar.</span>
+      <button id="update-reload" type="button">Neu laden</button>
+    </div>
 
     <script
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"
@@ -169,6 +237,7 @@
       crossorigin="anonymous"
     ></script>
     <script src="supabase-config.js"></script>
+    <script src="app-config.js"></script>
     <script type="module" src="scripts/app.js"></script>
   </body>
 </html>

@@ -13,6 +13,7 @@
   --shadow: 0 0.25rem 1rem rgb(23 50 77 / 8%);
   --bar: #3a9bb8;
   --bar-track: #e3eef4;
+  --bar-prev: #a9c0cc;
   --total-bg: #e5f5f8;
   --total-border: #a7dce4;
   --year-bg: #eaf0fb;
@@ -23,6 +24,12 @@
   --worst-border: #e7b4b0;
   --error-bg: #fcebea;
   --error-text: #8a2a22;
+  --up: #1d7a46;
+  --down: #b3412f;
+  --star: #d29a00;
+  --current-bg: #f2f8fb;
+  --skeleton: #e3ecf1;
+  --page-width: 48rem;
 
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   line-height: 1.5;
@@ -45,6 +52,7 @@
     --shadow: 0 0.25rem 1rem rgb(0 0 0 / 30%);
     --bar: #3aa6c9;
     --bar-track: #1d3242;
+    --bar-prev: #4f6d80;
     --total-bg: #12343d;
     --total-border: #23606c;
     --year-bg: #1a2a45;
@@ -55,11 +63,20 @@
     --worst-border: #7a3a35;
     --error-bg: #3d1f1f;
     --error-text: #f3b8b2;
+    --up: #6fd39a;
+    --down: #f08f80;
+    --star: #f5c542;
+    --current-bg: #18303f;
+    --skeleton: #1f3444;
   }
 }
 
 * {
   box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 body {
@@ -91,7 +108,7 @@ h2 {
   display: flex;
   gap: 0.85rem;
   margin: 0 auto;
-  max-width: 46rem;
+  max-width: calc(var(--page-width) - 2rem);
 }
 
 .app-logo {
@@ -120,7 +137,7 @@ main {
   display: grid;
   gap: 1.25rem;
   margin: 0 auto;
-  max-width: 48rem;
+  max-width: var(--page-width);
   padding: 1.25rem calc(env(safe-area-inset-right) + 1rem) calc(env(safe-area-inset-bottom) + 2rem)
     calc(env(safe-area-inset-left) + 1rem);
 }
@@ -133,10 +150,6 @@ section {
   padding: clamp(1rem, 4vw, 1.5rem);
 }
 
-section[hidden] {
-  display: none;
-}
-
 .visually-hidden {
   border: 0;
   clip: rect(0 0 0 0);
@@ -147,4 +160,64 @@ section[hidden] {
   position: absolute;
   white-space: nowrap;
   width: 1px;
+}
+
+/* Seitenaufbau: auf schmalen Bildschirmen eine Spalte, Kennzahlen zuerst */
+.col-main,
+.col-side {
+  display: contents;
+}
+
+.load-status {
+  order: -2;
+}
+
+.auth-section {
+  order: -1;
+}
+
+.summary-section {
+  order: 1;
+}
+
+.entry-section {
+  order: 2;
+}
+
+.overview-section {
+  order: 3;
+}
+
+.annual-section {
+  order: 4;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --page-width: 76rem;
+  }
+
+  main {
+    align-items: start;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  }
+
+  .load-status,
+  .auth-section {
+    grid-column: 1 / -1;
+  }
+
+  .col-main,
+  .col-side {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .col-main {
+    grid-column: 1;
+  }
+
+  .col-side {
+    grid-column: 2;
+  }
 }
