@@ -13,6 +13,7 @@ Statische GitHub-Pages-Seite zur Erfassung monatlicher Energieerträge. Die Wert
      year integer not null check (year between 2000 and 2100),
      month integer not null check (month between 1 and 12),
      kilowatt_hours numeric(6,3) not null check (kilowatt_hours between 0 and 999.999),
+     meter_reading numeric(10,3) check (meter_reading is null or meter_reading between 0 and 9999999.999),
      unique (year, month)
    );
 
@@ -21,6 +22,7 @@ Statische GitHub-Pages-Seite zur Erfassung monatlicher Energieerträge. Die Wert
    drop policy if exists "Allow reading monthly energy" on public.monthly_energy;
    drop policy if exists "Allow adding monthly energy" on public.monthly_energy;
    drop policy if exists "Allow updating monthly energy" on public.monthly_energy;
+   drop policy if exists "Allow deleting monthly energy" on public.monthly_energy;
 
    create policy "Allow reading monthly energy"
      on public.monthly_energy for select
@@ -33,13 +35,23 @@ Statische GitHub-Pages-Seite zur Erfassung monatlicher Energieerträge. Die Wert
    create policy "Allow updating monthly energy"
      on public.monthly_energy for update
      to authenticated using (true) with check (true);
+
+   create policy "Allow deleting monthly energy"
+     on public.monthly_energy for delete
+     to authenticated using (true);
    ```
+
+   In **Authentication → Sign In / Providers** die öffentliche Registrierung („Allow new users to sign up“) ausschalten, sonst kann sich jeder ein Konto anlegen und Werte ändern.
 
 3. Unter **Authentication → Users** für jeden berechtigten Nutzer einen Account anlegen.
 4. In `src/supabase-config.js` die Supabase-Projekt-URL und den **anon public key** eintragen.
 5. Änderungen committen und nach `main` pushen. Die GitHub-Action veröffentlicht die Seite anschließend automatisch.
 
 Der `anon`-Key darf in einer statischen Website veröffentlicht werden. Der `service_role`-Key darf niemals in diese Datei oder in den Browser gelangen.
+
+## Ersparnis und Amortisation
+
+In `src/app-config.js` stehen Strompreis (`electricityPrice`, Euro pro kWh), Anschaffungskosten der Anlage (`systemCost`, Euro) und der CO₂-Faktor (`co2KgPerKwh`). Solange `systemCost` `null` ist, wird die Amortisation nicht angezeigt.
 
 ## Als App auf dem Handy einrichten
 
@@ -48,7 +60,7 @@ Die Seite ist als Web-App installierbar und startet dann ohne Browserleiste:
 - **iPhone/iPad:** Seite in Safari öffnen → Teilen → „Zum Home-Bildschirm“.
 - **Android:** Seite in Chrome öffnen → Menü (⋮) → „App installieren“.
 
-Der Service Worker (`src/sw.js`) speichert die Seite zwischen, damit sie schnell startet. Die Ertragsdaten kommen immer live aus Supabase. Wird eine Datei in der Liste `APP_SHELL` umbenannt oder neu ergänzt, die Liste anpassen und `CACHE` hochzählen.
+Der Service Worker (`src/sw.js`) speichert die Seite zwischen, damit sie schnell startet. Die Ertragsdaten kommen immer live aus Supabase. Ein zuletzt geladener Stand der Daten wird lokal gespeichert, damit die App auch ohne Netz etwas anzeigt. Wird eine Datei umbenannt oder neu ergänzt, die Liste `APP_SHELL` in `src/sw.js` anpassen und `CACHE` hochzählen.
 
 ## Commit-Messages
 
